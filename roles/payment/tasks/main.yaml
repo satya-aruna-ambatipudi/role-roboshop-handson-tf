@@ -1,0 +1,21 @@
+# call common role app-setup
+- name: application setup
+  include_role:
+    name: common
+    tasks_from: app-setup
+
+# call common role nodejs-setup
+- name: Install and configure python
+  include_role:
+    name: common
+    tasks_from: python-setup
+
+- name: systemd setup
+  include_role:
+    name: common
+    tasks_from: systemd-setup
+
+- name: Enable and restart cart service
+  include_role:
+    name: common
+    tasks_from: enable-restart

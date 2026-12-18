@@ -1,0 +1,8 @@
+- name: Test full Nginx configuration
+  ansible.builtin.command: nginx -t
+  changed_when: false
+  
+- name: restart nginx
+  service:
+    name: nginx
+    state: restarted

@@ -1,0 +1,25 @@
+- name: Enable redis version 7
+  ansible.builtin.command: dnf module enable redis:7 -y
+
+- name: Install redis
+  ansible.builtin.package:
+    name: redis
+    state: present
+
+- name: Enable remote connections
+  ansible.builtin.replace:
+    path: /etc/redis/redis.conf
+    regexp: '127.0.0.1'
+    replace: '0.0.0.0'
+
+- name: Disable protected mode
+  ansible.builtin.lineinfile:
+    path: /etc/redis/redis.conf
+    regexp: 'protected-mode'
+    line: 'protected-mode no'
+
+- name: Enable and start redis
+  ansible.builtin.service:
+    name: redis
+    state: restarted
+    enabled: yes

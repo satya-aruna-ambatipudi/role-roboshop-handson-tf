@@ -1,0 +1,45 @@
+# call common role app-setup
+- name: application setup
+  include_role:
+    name: common
+    tasks_from: app-setup
+
+# call common role java-setup
+- name: Java setup
+  include_role:
+    name: common
+    tasks_from: java-setup
+
+- name: Check if Cities data exist or not
+  command: mysql -h "{{ mysql_host }}" -u root  -p{{ mysql_root_password }} -N -B -e "SELECT COUNT(*) FROM cities.cities;" 
+  register: cities_count
+  ignore_errors: true
+  tags:
+  - mysql
+  
+- name: Print cities_count
+  debug:
+    msg: "{{ cities_count }}"
+  tags:
+  - mysql
+
+- name: Load data into mysql
+  shell: mysql -h "{{ mysql_host }}" -u root  -p{{ mysql_root_password }} < /app/db/master-data.sql
+  when: cities_count !=0 or cities_count.stdout | int == 0
+  tags:
+  - mysql
+
+- name: Create app user in mysql
+  shell: mysql -h "{{ mysql_host }}" -u root  -p{{ mysql_root_password }} < /app/db/app-user.sql
+  tags:
+  - mysql
+  
+- name: systemd setup
+  include_role:
+    name: common
+    tasks_from: systemd-setup
+      
+- name: Enable and restart catalogue service
+  include_role:
+    name: common
+    tasks_from: enable-restart

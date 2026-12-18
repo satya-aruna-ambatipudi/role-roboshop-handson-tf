@@ -1,0 +1,55 @@
+- name: Enable nginx 1.26
+  command: dnf module enable nginx:1.26 -y
+
+- name: Install nginx
+  dnf:
+    name: nginx
+    state: present
+
+- name: start and enable nginx
+  service:
+    name: nginx
+    state: started
+    enabled: yes
+
+# - name: Remove default content
+#   command: rm -rf /usr/share/nginx/html/*
+
+- name: Find all the content in the directory
+  find:
+    paths: /usr/share/nginx/html/
+    recurse: true
+    hidden: true
+    file_type: any
+  register: directory_content
+
+- name: Print the directory content
+  debug:
+    msg: "{{ directory_content }}"
+
+- name: Remove the directory content
+  file:
+    path: "{{ item }}"
+    state: absent
+  loop: "{{ directory_content.files }}"
+
+- name: Download the frontend.zip 
+  get_url:
+    url: https://raw.githubusercontent.com/daws-92s/roboshop-documentation/refs/heads/main/artifacts/frontend-v4.zip
+    dest: /tmp/frontend.zip
+
+- name: Unrchive the frontend.zip file on the remote server
+  unarchive:
+    src: /tmp/frontend.zip
+    dest: /usr/share/nginx/html/
+    remote_src: yes
+
+- name: Configure reoboshop configuration file for nginx
+  template:
+    src: roboshop.conf.j2
+    dest: /etc/nginx/default.d/roboshop.conf
+  notify: restart nginx
+
+
+
+

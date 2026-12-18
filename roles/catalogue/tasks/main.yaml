@@ -1,0 +1,43 @@
+# call common role app-setup
+- name: application setup
+  include_role:
+    name: common
+    tasks_from: app-setup
+
+# call common role nodejs-setup
+- name: Install and configure nodejs
+  include_role:
+    name: common
+    tasks_from: nodejs-setup
+
+- name: systemd setup
+  include_role:
+    name: common
+    tasks_from: systemd-setup
+
+- name : Copy mongo repo
+  copy:
+    src: mongo.repo
+    dest: /etc/yum.repos.d/mongo.repo
+
+- name : Install mongodb client
+  dnf:
+    name: mongodb-mongosh 
+    state: present
+
+- name: Check if products are loaded
+  command: mongosh --host "{{ mongodb_host }}" --quiet --eval 'db.getSiblingDB("catalogue").products.countDocuments()'
+  register: products_output
+
+- name: Print products_output
+  debug:
+    msg: "{{ products_output }}"
+
+- name: Load products
+  shell: mongosh --host "{{ mongodb_host }}" </app/db/master-data.js
+  when: products_output.stdout | int == 0
+
+- name: Enable and restart catalogue service
+  include_role:
+    name: common
+    tasks_from: enable-restart

@@ -1,0 +1,31 @@
+- name: Enable maven 3.9
+  command: dnf module enable maven:3.9 -y
+
+- name: Install maven and java
+  dnf:
+    name:
+      - maven 
+      - java-25-openjdk-devel
+      - maven-openjdk25 # installing this so that we don't need to set JAVA_HOME
+      - mysql
+    state: present
+
+- name: mvn version without JAVA_HOME
+  command: mvn --version
+  args:
+    chdir: /app
+  register: mvn_default
+
+- name: print mvn version without JAVA_HOME
+  debug:
+    msg: "{{ mvn_default.stdout_lines }}"
+
+- name: Install dependencies
+  command: mvn clean package
+  args: 
+    chdir: /app
+
+- name: move {{ component }}.jar
+  command: mv target/{{ component }}.jar {{ component }}.jar
+  args: 
+    chdir: /app  

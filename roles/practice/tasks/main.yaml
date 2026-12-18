@@ -1,0 +1,3 @@
+- name: Print variables
+  debug:
+    msg: "Hi, I am from {{ location }}"

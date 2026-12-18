@@ -1,0 +1,8 @@
+- name: Configure systemd service for {{ component }}
+  template:
+    src: "{{ component }}.service.j2"
+    dest: /etc/systemd/system/{{ component }}.service
+
+- name: Systemctl daemon reload
+  systemd_service:
+    daemon_reload: true
