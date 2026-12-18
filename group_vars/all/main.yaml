@@ -4,21 +4,21 @@
 
 mysql_root_password: "{{ lookup('amazon.aws.aws_secret', 'roboshop/dev/ansible', region='us-east-1') | from_json | json_query('mysql_root_password') }}"
 
-rabbitmq_user: "{{ vault_rabbitmq_user }}"
+# rabbitmq_user: "{{ vault_rabbitmq_user }}"
 
 # rabbitmq_password: "{{ vault_rabbitmq_password }}"
 
 rabbitmq_password:  "{{ lookup('amazon.aws.aws_secret', 'roboshop/dev/ansible', region='us-east-1') | from_json | json_query('rabbitmq_password') }}"
 
-shipping_db_user: "{{ vault_shipping_db_user }}"
-shipping_db_password: "{{ vault_shipping_db_password }}"
+# shipping_db_user: "{{ vault_shipping_db_user }}"
+# shipping_db_password: "{{ vault_shipping_db_password }}"
 
-mongodb_host: mongodb.asadaws2026.online
-redis_host: redis.asadaws2026.online
-mysql_host: mysql.asadaws2026.online
-rabbitmq_host: rabbitmq.asadaws2026.online
-catalogue_host: catalogue.asadaws2026.online
-user_host: user.asadaws2026.online
-cart_host: cart.asadaws2026.online
-shipping_host: shipping.asadaws2026.online
-payment_host: payment.asadaws2026.online
+mongodb_host: mongodb-{{ env }}.asadaws2026.online
+redis_host: redis-{{ env }}.asadaws2026.online
+mysql_host: mysql-{{ env }}.asadaws2026.online
+rabbitmq_host: rabbitmq-{{ env }}.asadaws2026.online
+catalogue_host: catalogue-{{ env }}.asadaws2026.online
+user_host: user-{{ env }}.asadaws2026.online
+cart_host: cart-{{ env }}.asadaws2026.online
+shipping_host: shipping-{{ env }}.asadaws2026.online
+payment_host: payment-{{ env }}.asadaws2026.online
