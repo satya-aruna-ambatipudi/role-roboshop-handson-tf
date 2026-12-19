@@ -1,8 +1,0 @@
-region: us-east-1
-environment: dev
-instances: ['mongodb','redis','mysql','rabbitmq','catalogue','user','cart','shipping','payment','frontend']
-action: create 
-domain_name: asadaws2026.online
-ami_id: ami-0055977a6e828a4f4
-instance_type: t3.micro
-sg_id: sg-0751e71a08fc45ebc
